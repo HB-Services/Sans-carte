@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cardless Transaction &amp; Tools</title>
+  <style>
+    :root {
+      --bg-main: #121212;
+      --bg-card: #1c1c1e;
+      --bg-elevated: #262629;
+      --bg-hover: #2f2f34;
+      --border-color: #2f2f33;
+      --text-primary: #f4f4f6;
+      --text-secondary: #9a9aa2;
+      --accent-red: #dc2626;
+      --accent-red-hover: #b91c1c;
+      --coral-eq: #f05a4b;
+      --success-green: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Tajawal", sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px 14px 24px;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 430px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Header Bar */
+    .header {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .tool-switches {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tool-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1.5px solid transparent;
+      background: transparent;
+      padding: 2px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.14s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .tool-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .tool-btn.active {
+      border-color: var(--accent-red);
+      box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.2);
+    }
+
+    /* Agenda Icon Style */
+    .agenda-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background-color: #ffffff;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+
+    .agenda-icon-top {
+      height: 10px;
+      background-color: #e4cf9c;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .agenda-icon-slot {
+      width: 14px;
+      height: 3.5px;
+      border-radius: 999px;
+      background-color: #8b7b56;
+    }
+
+    .agenda-icon-day {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--accent-red);
+      line-height: 1;
+    }
+
+    /* Calculator Icon Style */
+    .calc-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background-color: #ffffff;
+      padding: 4px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      gap: 3px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+
+    .calc-dot {
+      border-radius: 50%;
+      background-color: #d8d8dc;
+      color: #3f3f46;
+      font-size: 8.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .calc-dot.eq {
+      background-color: var(--coral-eq);
+      color: #ffffff;
+    }
+
+    /* Language Dropdown (6 languages, Arabic last) */
+    .lang-wrapper {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    select.lang-select {
+      appearance: none;
+      background-color: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 8px 28px 8px 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
+
+    [dir="rtl"] select.lang-select {
+      padding: 8px 12px 8px 28px;
+    }
+
+    select.lang-select:hover,
+    select.lang-select:focus {
+      border-color: #52525b;
+    }
+
+    .lang-arrow {
+      position: absolute;
+      right: 10px;
+      pointer-events: none;
+      font-size: 0.65rem;
+      color: var(--text-secondary);
+    }
+
+    [dir="rtl"] .lang-arrow {
+      right: auto;
+      left: 10px;
+    }
+
+    /* Cardless Transaction Button Card */
+    .action-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 12px;
+    }
+        .btn-cardless {
+      width: 100%;
+      padding: 11px 16px;
+      background-color: var(--accent-red);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.1s ease;
+    }
+
+    .btn-cardless:hover {
+      background-color: var(--accent-red-hover);
+    }
+
+    .btn-cardless:active {
+      transform: scale(0.988);
+    }
+
+    /* Main Tool Card (Taller for comfortable breathing room) */
+    .tool-panel-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 18px;
+      padding: 18px 16px 22px;
+      min-height: 410px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .panel-view {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+    }
+
+    .panel-view.active {
+      display: flex;
+    }
+
+    /* Agenda Styles */
+    .agenda-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .month-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+    }
+
+    .agenda-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-btn {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-btn:hover {
+      background-color: var(--bg-hover);
+    }
+
+    .weekdays-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      padding-bottom: 4px;
+    }
+
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+    }
+        .day-cell {
+      height: 36px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-primary);
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .day-cell.muted {
+      color: #52525b;
+    }
+
+    .day-cell:hover {
+      background-color: var(--bg-elevated);
+    }
+
+    .day-cell.selected {
+      background-color: var(--accent-red);
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .day-cell.today:not(.selected) {
+      border-color: var(--accent-red);
+    }
+
+    .day-cell.has-note::after {
+      content: "";
+      position: absolute;
+      bottom: 4px;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background-color: #f87171;
+    }
+
+    .day-cell.selected.has-note::after {
+      background-color: #ffffff;
+    }
+
+    .agenda-notes-box {
+      border-top: 1px solid var(--border-color);
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: auto;
+    }
+
+    .selected-date-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .note-count-badge {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .note-form {
+      display: flex;
+      gap: 8px;
+    }
+
+    .note-input {
+      flex: 1;
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      border-radius: 9px;
+      padding: 8px 11px;
+      font-size: 0.84rem;
+      outline: none;
+    }
+        .note-input:focus {
+      border-color: #52525b;
+    }
+
+    .btn-add-note {
+      background-color: var(--accent-red);
+      color: #ffffff;
+      border: none;
+      border-radius: 9px;
+      padding: 0 14px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-add-note:hover {
+      background-color: var(--accent-red-hover);
+    }
+
+    .notes-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 76px;
+      overflow-y: auto;
+    }
+
+    .note-item {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-del-note {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: 0.85rem;
+      padding: 0 4px;
+    }
+
+    .btn-del-note:hover {
+      color: #f87171;
+    }
+
+    .empty-notes {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    /* Calculator Styles */
+    .calc-panel {
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .calc-screen {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: end;
+      min-height: 74px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .calc-expr {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      min-height: 18px;
+      direction: ltr;
+      text-align: right;
+    }
+
+    .calc-val {
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      direction: ltr;
+      text-align: right;
+      overflow-x: auto;
+    }
+
+    .calc-keys {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 9px;
+      flex: 1;
+    }
+
+    .calc-key {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      border-radius: 11px;
+      font-size: 1.02rem;
+      font-weight: 600;
+      min-height: 46px;
+      cursor: pointer;
+      transition: background-color 0.14s ease, transform 0.08s ease;
+    }
+
+    .calc-key:hover {
+      background-color: var(--bg-hover);
+    }
+
+    .calc-key:active {
+      transform: scale(0.96);
+    }
+
+    .calc-key.op {
+      color: #f87171;
+    }
+
+    .calc-key.clear {
+      color: #ef4444;
+    }
+
+    .calc-key.eq {
+      background-color: var(--accent-red);
+      border-color: var(--accent-red);
+      color: #ffffff;
+    }
+
+    .calc-key.eq:hover {
+      background-color: var(--accent-red-hover);
+    }
+
+    /* Centered Thin Red End-of-Page Bar */
+    .end-bar-wrap {
+      display: flex;
+      justify-content: center;
+      padding-top: 4px;
+    }
+
+    .end-bar {
+      width: 38%;
+      height: 4px;
+      border-radius: 999px;
+      background-color: var(--accent-red);
+    }
+
+    /* Cardless Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.76);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 100;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 390px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 18px;
+      padding: 20px;
+      transform: translateY(12px) scale(0.97);
+      transition: transform 0.2s ease;
+    }
+
+    .modal-overlay.active .modal-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .modal-header h3 {
+      font-size: 0.98rem;
+      font-weight: 700;
+    }
+
+    .btn-close-modal {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-elevated);
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    .btn-close-modal:hover {
+      color: var(--text-primary);
+    }
+
+    .code-boxes {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .code-box {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 11px 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .code-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .code-label {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+    }
+
+    .code-digits {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      direction: ltr;
+      text-align: left;
+      color: var(--text-primary);
+    }
+
+    .btn-copy-red {
+      background-color: var(--accent-red);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 13px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.2s ease;
+    }
+
+    .btn-copy-red:hover {
+      background-color: var(--accent-red-hover);
+    }
+
+    .btn-copy-red.copied {
+      background-color: var(--success-green);
+      }
+        /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      padding: 8px 15px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 200;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+      </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Top Bar: Agenda & Calculator on Start, 6 Languages on End -->
+    <header class="header">
+      <div class="tool-switches">
+        <button id="btnShowAgenda" class="tool-btn active" title="Agenda" aria-label="Agenda">
+          <span class="agenda-icon">
+            <span class="agenda-icon-top"><span class="agenda-icon-slot"></span></span>
+            <span class="agenda-icon-day" id="agendaBadgeDay">5</span>
+          </span>
+        </button>
+
+        <button id="btnShowCalc" class="tool-btn" title="Calculator" aria-label="Calculator">
+          <span class="calc-icon">
+            <span class="calc-dot">+</span>
+            <span class="calc-dot">−</span>
+            <span class="calc-dot">×</span>
+            <span class="calc-dot eq">=</span>
+          </span>
+        </button>
+      </div>
+
+      <div class="lang-wrapper">
+        <select id="languageSelect" class="lang-select" aria-label="Language">
+          <option value="en">English (EN)</option>
+          <option value="fr">Français (FR)</option>
+          <option value="es">Español (ES)</option>
+          <option value="de">Deutsch (DE)</option>
+          <option value="tr">Türkçe (TR)</option>
+          <option value="ar">العربية (AR)</option>
+        </select>
+        <span class="lang-arrow"></span>
+      </div>
+    </header>
+
+    <!-- Cardless Transaction Button Card -->
+    <section class="action-card">
+      <button id="openCardlessModal" class="btn-cardless" data-i18n="cardlessBtn">
+        Cardless Transaction
+      </button>
+    </section>
+
+    <!-- Agenda / Calculator Card -->
+    <main class="tool-panel-card">
+      <!-- Agenda View -->
+      <div id="agendaPanel" class="panel-view active">
+        <div class="agenda-top">
+          <h2 id="monthYearLabel" class="month-title"></h2>
+          <div class="agenda-nav">
+            <button id="prevMonthBtn" class="nav-btn" aria-label="Previous">◀</button>
+            <button id="todayBtn" class="nav-btn" data-i18n="todayBtn">Today</button>
+            <button id="nextMonthBtn" class="nav-btn" aria-label="Next">▶</button>
+          </div>
+        </div>
+
+        <div id="weekdaysGrid" class="weekdays-grid"></div>
+        <div id="daysGrid" class="days-grid"></div>
+
+        <div class="agenda-notes-box">
+          <div class="selected-date-bar">
+            <span id="selectedDateLabel"></span>
+            <span id="noteCountBadge" class="note-count-badge">0</span>
+          </div>
+
+          <form id="noteForm" class="note-form">
+            <input
+              id="noteInput"
+              type="text"
+              class="note-input"
+              data-i18n-placeholder="notePlaceholder"
+              placeholder="Add event or note..."
+              autocomplete="off"
+            />
+            <button type="submit" class="btn-add-note" data-i18n="addBtn">Add</button>
+          </form>
+
+          <ul id="notesList" class="notes-list"></ul>
+        </div>
+      </div>
+
+      <!-- Calculator View -->
+      <div id="calcPanel" class="panel-view calc-panel">
+        <div class="calc-screen">
+          <div id="calcExpr" class="calc-expr"></div>
+          <div id="calcDisplay" class="calc-val">0</div>
+        </div>
+
+        <div class="calc-keys">
+          <button class="calc-key clear" data-calc="clear">C</button>
+          <button class="calc-key op" data-calc="back">⌫</button>
+          <button class="calc-key op" data-calc="percent">%</button>
+          <button class="calc-key op" data-calc="op" data-val="/">÷</button>
+
+          <button class="calc-key" data-calc="num" data-val="7">7</button>
+          <button class="calc-key" data-calc="num" data-val="8">8</button>
+          <button class="calc-key" data-calc="num" data-val="9">9</button>
+          <button class="calc-key op" data-calc="op" data-val="*">×</button>
+
+          <button class="calc-key" data-calc="num" data-val="4">4</button>
+          <button class="calc-key" data-calc="num" data-val="5">5</button>
+          <button class="calc-key" data-calc="num" data-val="6">6</button>
+          <button class="calc-key op" data-calc="op" data-val="-">−</button>
+
+          <button class="calc-key" data-calc="num" data-val="1">1</button>
+          <button class="calc-key" data-calc="num" data-val="2">2</button>
+          <button class="calc-key" data-calc="num" data-val="3">3</button>
+          <button class="calc-key op" data-calc="op" data-val="+">+</button>
+
+          <button class="calc-key" data-calc="num" data-val="0">0</button>
+          <button class="calc-key" data-calc="num" data-val="00">00</button>
+          <button class="calc-key" data-calc="dot">.</button>
+          <button class="calc-key eq" data-calc="equals">=</button>
+        </div>
+      </div>
+    </main>
+        <!-- Thin Centered Red Bar Indicating End of Page -->
+    <div class="end-bar-wrap" aria-hidden="true">
+      <span class="end-bar"></span>
+    </div>
+  </div>
+
+  <!-- Cardless Transaction Modal (14 digits + 4 digits) -->
+  <div id="cardlessModal" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 data-i18n="cardlessModalTitle">Cardless Transaction</h3>
+        <button id="closeCardlessModal" class="btn-close-modal" aria-label="Close">✕</button>
+      </div>
+
+      <div class="code-boxes">
+        <div class="code-box">
+          <div class="code-meta">
+            <span class="code-label" data-i18n="code14Label">14-Digit Code</span>
+            <span id="code14Value" class="code-digits">12345678901234</span>
+          </div>
+          <button class="btn-copy-red" data-copy-target="code14Value" data-i18n="copyBtn">Copy</button>
+        </div>
+
+        <div class="code-box">
+          <div class="code-meta">
+            <span class="code-label" data-i18n="code4Label">4-Digit Code</span>
+            <span id="code4Value" class="code-digits">5678</span>
+          </div>
+          <button class="btn-copy-red" data-copy-target="code4Value" data-i18n="copyBtn">Copy</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const i18n = {
+      en: {
+        dir: "ltr",
+        locale: "en-US",
+        cardlessBtn: "Cardless Transaction",
+        cardlessModalTitle: "Cardless Transaction",
+        code14Label: "14-Digit Code",
+        code4Label: "4-Digit Code",
+        copyBtn: "Copy",
+        copiedBtn: "Copied",
+        copiedToast: "Copied to clipboard",
+        todayBtn: "Today",
+        notePlaceholder: "Add event or note...",
+        addBtn: "Add",
+        noNotes: "No notes for this date",
+        weekdays: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+      },
+      fr: {
+        dir: "ltr",
+        locale: "fr-FR",
+        cardlessBtn: "Transaction sans carte",
+        cardlessModalTitle: "Transaction sans carte",
+        code14Label: "Code à 14 chiffres",
+        code4Label: "Code à 4 chiffres",
+        copyBtn: "Copier",
+        copiedBtn: "Copié",
+        copiedToast: "Copié dans le presse-papiers",
+        todayBtn: "Aujourd'hui",
+        notePlaceholder: "Ajouter un événement ou une note...",
+        addBtn: "Ajouter",
+        noNotes: "Aucune note pour cette date",
+        weekdays: ["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"]
+      },
+      es: {
+        dir: "ltr",
+        locale: "es-ES",
+        cardlessBtn: "Transacción sin tarjeta",
+        cardlessModalTitle: "Transacción sin tarjeta",
+        code14Label: "Código de 14 dígitos",
+        code4Label: "Código de 4 dígitos",
+        copyBtn: "Copiar",
+        copiedBtn: "Copiado",
+        copiedToast: "Copiado al portapapeles",
+        todayBtn: "Hoy",
+        notePlaceholder: "Añadir evento o nota...",
+        addBtn: "Añadir",
+        noNotes: "Sin notas para esta fecha",
+        weekdays: ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"]
+      },
+      de: {
+        dir: "ltr",
+        locale: "de-DE",
+        cardlessBtn: "Kartenlose Transaktion",
+        cardlessModalTitle: "Kartenlose Transaktion",
+        code14Label: "14-stelliger Code",
+        code4Label: "4-stelliger Code",
+        copyBtn: "Kopieren",
+        copiedBtn: "Kopiert",
+        copiedToast: "In die Zwischenablage kopiert",
+        todayBtn: "Heute",
+        notePlaceholder: "Termin oder Notiz hinzufügen...",
+        addBtn: "Hinzufügen",
+        noNotes: "Keine Notizen für dieses Datum",
+        weekdays: ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"]
+      },
+      tr: {
+        dir: "ltr",
+        locale: "tr-TR",
+        cardlessBtn: "Kartsız İşlem",
+        cardlessModalTitle: "Kartsız İşlem",
+        code14Label: "14 Haneli Kod",
+        code4Label: "4 Haneli Kod",
+        copyBtn: "Kopyala",
+        copiedBtn: "Kopyalandı",
+        copiedToast: "Panoya kopyalandı",
+        todayBtn: "Bugün",
+        notePlaceholder: "Etkinlik veya not ekle...",
+        addBtn: "Ekle",
+        noNotes: "Bu tarih için not yok",
+        weekdays: ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"]
+      },
+      ar: {
+        dir: "rtl",
+        locale: "ar-DZ",
+        cardlessBtn: "معاملة بدون بطاقة",
+        cardlessModalTitle: "معاملة بدون بطاقة",
+        code14Label: "رمز من 14 رقماً",
+        code4Label: "رمز من 4 أرقام",
+        copyBtn: "نسخ",
+        copiedBtn: "تم النسخ",
+        copiedToast: "تم النسخ إلى الحافظة",
+        todayBtn: "اليوم",
+        notePlaceholder: "أضف موعداً أو ملاحظة...",
+        addBtn: "إضافة",
+        noNotes: "لا توجد ملاحظات لهذا التاريخ",
+        weekdays: ["أحد", "إثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة", "سبت"]
+      }
+    };
+
+    let currentLang = "en";
+    const langSelect = document.getElementById("languageSelect");
+    const toast = document.getElementById("toast");
+
+    // Panel Switcher (Agenda / Calculator)
+    const btnShowAgenda = document.getElementById("btnShowAgenda");
+    const btnShowCalc = document.getElementById("btnShowCalc");
+    const agendaPanel = document.getElementById("agendaPanel");
+    const calcPanel = document.getElementById("calcPanel");
+
+    function switchTool(tool) {
+      const isAgenda = tool === "agenda";
+      btnShowAgenda.classList.toggle("active", isAgenda);
+      btnShowCalc.classList.toggle("active", !isAgenda);
+      agendaPanel.classList.toggle("active", isAgenda);
+      calcPanel.classList.toggle("active", !isAgenda);
+    }
+        btnShowAgenda.addEventListener("click", () => switchTool("agenda"));
+    btnShowCalc.addEventListener("click", () => switchTool("calc"));
+
+    // Cardless Modal
+    const cardlessModal = document.getElementById("cardlessModal");
+    const openCardlessModal = document.getElementById("openCardlessModal");
+    const closeCardlessModal = document.getElementById("closeCardlessModal");
+
+    openCardlessModal.addEventListener("click", () => cardlessModal.classList.add("active"));
+    closeCardlessModal.addEventListener("click", () => cardlessModal.classList.remove("active"));
+    cardlessModal.addEventListener("click", (e) => {
+      if (e.target === cardlessModal) cardlessModal.classList.remove("active");
+    });
+
+    // Red Copy Buttons
+    let toastTimer;
+    document.querySelectorAll(".btn-copy-red").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const targetId = btn.getAttribute("data-copy-target");
+        const text = document.getElementById(targetId).textContent.trim();
+        const t = i18n[currentLang];
+
+        const onSuccess = () => {
+          btn.textContent = t.copiedBtn;
+          btn.classList.add("copied");
+          toast.textContent = t.copiedToast;
+          toast.classList.add("show");
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => toast.classList.remove("show"), 1800);
+          setTimeout(() => {
+            btn.textContent = t.copyBtn;
+            btn.classList.remove("copied");
+          }, 1400);
+        };
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(onSuccess).catch(() => fallbackCopy(text, onSuccess));
+        } else {
+          fallbackCopy(text, onSuccess);
+        }
+      });
+    });
+
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      cb();
+    }
+
+    // Agenda Logic
+    const now = new Date();
+    let viewYear = now.getFullYear();
+    let viewMonth = now.getMonth();
+    let selectedDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const STORAGE_KEY = "agenda_notes_v1";
+
+    document.getElementById("agendaBadgeDay").textContent = now.getDate();
+
+    function formatDateKey(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function loadNotes() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    function saveNotes(data) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function renderAgenda() {
+      const t = i18n[currentLang];
+      const notesData = loadNotes();
+
+      document.getElementById("monthYearLabel").textContent = new Date(viewYear, viewMonth, 1).toLocaleDateString(
+        t.locale,
+        { month: "long", year: "numeric" }
+      );
+
+      const weekdaysGrid = document.getElementById("weekdaysGrid");
+      weekdaysGrid.innerHTML = "";
+      t.weekdays.forEach((wd) => {
+        const el = document.createElement("span");
+        el.textContent = wd;
+        weekdaysGrid.appendChild(el);
+      });
+
+      const daysGrid = document.getElementById("daysGrid");
+      daysGrid.innerHTML = "";
+
+      const firstDayIndex = new Date(viewYear, viewMonth, 1).getDay();
+      const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+      const prevMonthDays = new Date(viewYear, viewMonth, 0).getDate();
+
+      for (let i = firstDayIndex - 1; i >= 0; i--) {
+        const cell = document.createElement("button");
+        cell.type = "button";
+        cell.className = "day-cell muted";
+        cell.textContent = prevMonthDays - i;
+        daysGrid.appendChild(cell);
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dateObj = new Date(viewYear, viewMonth, day);
+        const key = formatDateKey(dateObj);
+        const cell = document.createElement("button");
+        cell.type = "button";
+        cell.className = "day-cell";
+        cell.textContent = day;
+
+        if (
+          dateObj.getFullYear() === now.getFullYear() &&
+          dateObj.getMonth() === now.getMonth() &&
+          dateObj.getDate() === now.getDate()
+        ) {
+          cell.classList.add("today");
+        }
+
+        if (
+          dateObj.getFullYear() === selectedDate.getFullYear() &&
+          dateObj.getMonth() === selectedDate.getMonth() &&
+          dateObj.getDate() === selectedDate.getDate()
+        ) {
+          cell.classList.add("selected");
+        }
+               if (notesData[key] && notesData[key].length > 0) {
+          cell.classList.add("has-note");
+        }
+
+        cell.addEventListener("click", () => {
+          selectedDate = dateObj;
+          renderAgenda();
+        });
+
+        daysGrid.appendChild(cell);
+      }
+
+      const totalCells = daysGrid.children.length;
+      const trailing = (7 - (totalCells % 7)) % 7;
+      for (let d = 1; d <= trailing; d++) {
+        const cell = document.createElement("button");
+        cell.type = "button";
+        cell.className = "day-cell muted";
+        cell.textContent = d;
+        daysGrid.appendChild(cell);
+      }
+
+      renderSelectedNotes();
+    }
+
+    function renderSelectedNotes() {
+      const t = i18n[currentLang];
+      const notesData = loadNotes();
+      const key = formatDateKey(selectedDate);
+      const list = notesData[key] || [];
+
+      document.getElementById("selectedDateLabel").textContent = selectedDate.toLocaleDateString(t.locale, {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        year: "numeric"
+      });
+      document.getElementById("noteCountBadge").textContent = list.length;
+
+      const notesListEl = document.getElementById("notesList");
+      notesListEl.innerHTML = "";
+
+      if (list.length === 0) {
+        const empty = document.createElement("li");
+        empty.className = "empty-notes";
+        empty.textContent = t.noNotes;
+        notesListEl.appendChild(empty);
+        return;
+      }
+
+      list.forEach((item, idx) => {
+        const li = document.createElement("li");
+        li.className = "note-item";
+
+        const span = document.createElement("span");
+        span.textContent = item;
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "btn-del-note";
+        delBtn.textContent = "✕";
+        delBtn.addEventListener("click", () => {
+          const updated = loadNotes();
+          updated[key].splice(idx, 1);
+          if (updated[key].length === 0) delete updated[key];
+          saveNotes(updated);
+          renderAgenda();
+        });
+
+        li.appendChild(span);
+        li.appendChild(delBtn);
+        notesListEl.appendChild(li);
+      });
+    }
+
+    document.getElementById("prevMonthBtn").addEventListener("click", () => {
+      viewMonth--;
+      if (viewMonth < 0) {
+        viewMonth = 11;
+        viewYear--;
+      }
+      renderAgenda();
+    });
+
+    document.getElementById("nextMonthBtn").addEventListener("click", () => {
+      viewMonth++;
+      if (viewMonth > 11) {
+        viewMonth = 0;
+        viewYear++;
+      }
+      renderAgenda();
+    });
+
+    document.getElementById("todayBtn").addEventListener("click", () => {
+      viewYear = now.getFullYear();
+      viewMonth = now.getMonth();
+      selectedDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      renderAgenda();
+    });
+
+    document.getElementById("noteForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = document.getElementById("noteInput");
+      const val = input.value.trim();
+      if (!val) return;
+
+      const key = formatDateKey(selectedDate);
+      const data = loadNotes();
+      if (!data[key]) data[key] = [];
+      data[key].push(val);
+      saveNotes(data);
+      input.value = "";
+      renderAgenda();
+    });
+
+    // Calculator Logic
+    let calcCurrent = "0";
+    let calcPrev = null;
+    let calcOp = null;
+    let resetNext = false;
+
+    const calcDisplay = document.getElementById("calcDisplay");
+    const calcExpr = document.getElementById("calcExpr");
+
+    function opSymbol(op) {
+      return op === "/" ? "÷" : op === "*" ? "×" : op === "-" ? "−" : "+";
+    }
+
+    function updateCalcScreen() {
+      calcDisplay.textContent = calcCurrent;
+      calcExpr.textContent = calcPrev !== null && calcOp ? `${calcPrev} ${opSymbol(calcOp)}` : "";
+    }
+
+    function computeCalc() {
+      if (calcPrev === null || !calcOp) return;
+      const a = parseFloat(calcPrev);
+      const b = parseFloat(calcCurrent);
+      if (Number.isNaN(a) || Number.isNaN(b)) return;
+
+      let res = 0;
+      if (calcOp === "+") res = a + b;
+      else if (calcOp === "-") res = a - b;
+      else if (calcOp === "*") res = a * b;
+      else if (calcOp === "/") res = b === 0 ? "Error" : a / b;
+
+      calcCurrent = typeof res === "number" ? String(Number(res.toPrecision(12))) : res;
+      calcPrev = null;
+      calcOp = null;
+      resetNext = true;
+      updateCalcScreen();
+    }
+    document.querySelectorAll(".calc-key").forEach((keyBtn) => {
+      keyBtn.addEventListener("click", () => {
+        const action = keyBtn.getAttribute("data-calc");
+        const val = keyBtn.getAttribute("data-val");
+
+        if (action === "clear") {
+          calcCurrent = "0";
+          calcPrev = null;
+          calcOp = null;
+          resetNext = false;
+          updateCalcScreen();
+        } else if (action === "back") {
+          if (resetNext || calcCurrent.length <= 1 || calcCurrent === "Error") {
+            calcCurrent = "0";
+            resetNext = false;
+          } else {
+            calcCurrent = calcCurrent.slice(0, -1);
+          }
+          updateCalcScreen();
+        } else if (action === "percent") {
+          const num = parseFloat(calcCurrent);
+          if (!Number.isNaN(num)) {
+            calcCurrent = String(Number((num / 100).toPrecision(10)));
+            updateCalcScreen();
+          }
+        } else if (action === "num") {
+          if (resetNext || calcCurrent === "0" || calcCurrent === "Error") {
+            calcCurrent = val === "00" ? "0" : val;
+            resetNext = false;
+          } else {
+            calcCurrent += val;
+          }
+          updateCalcScreen();
+        } else if (action === "dot") {
+          if (resetNext || calcCurrent === "Error") {
+            calcCurrent = "0.";
+            resetNext = false;
+          } else if (!calcCurrent.includes(".")) {
+            calcCurrent += ".";
+          }
+          updateCalcScreen();
+        } else if (action === "op") {
+          if (calcPrev !== null && calcOp && !resetNext) {
+            computeCalc();
+          }
+          calcPrev = calcCurrent === "Error" ? "0" : calcCurrent;
+          calcOp = val;
+          resetNext = true;
+          updateCalcScreen();
+        } else if (action === "equals") {
+          computeCalc();
+        }
+      });
+    });
+        // Language Switcher
+    function applyLanguage(lang) {
+      currentLang = lang;
+      const t = i18n[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = t.dir;
+
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const k = el.getAttribute("data-i18n");
+        if (t[k]) el.textContent = t[k];
+      });
+
+      document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+        const k = el.getAttribute("data-i18n-placeholder");
+        if (t[k]) el.placeholder = t[k];
+      });
+
+      renderAgenda();
+    }
+
+    langSelect.addEventListener("change", (e) => applyLanguage(e.target.value));
+
+    // Initial Render
+    applyLanguage("en");
+    updateCalcScreen();
+  </script>
+</body>
+</html>
